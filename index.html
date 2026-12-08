@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174b3d">
+<meta name="description" content="Your personal Indonesian vocabulary trainer.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>Bahasa Builder</title>
+<style>
+:root{--green:#174b3d;--green2:#26745a;--mint:#e9f3ed;--bg:#f7faf8;--ink:#18332a;--muted:#718078;--line:#e1eae4;--white:#fff;--red:#b94a48}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:#fff;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+.wrap{max-width:760px;margin:auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:22px;font-weight:750;letter-spacing:-.5px}.tag{font-size:11px;color:#d5e8de;letter-spacing:1.4px}
+h1{font-size:25px;line-height:1.2;margin:22px 0 5px}header p{color:#d5e8de;margin:0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}.stat{background:#285d4c;border-radius:14px;padding:12px}.stat strong{display:block;font-size:23px}.stat span{font-size:11px;color:#d5e8de}
+main{padding:18px 0 40px}.tabs{display:flex;gap:7px;margin:0 0 18px;overflow:auto}.tab{border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 14px;border-radius:999px;font-weight:650;white-space:nowrap}.tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 4px 18px #173d2d08}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{color:var(--muted);font-size:13px}.progress{height:7px;background:#e8efea;border-radius:20px;overflow:hidden;margin:10px 0 0}.progress i{display:block;height:100%;background:var(--green2);width:0}
+select,button{font:inherit}select{border:1px solid var(--line);background:white;border-radius:10px;padding:9px;color:var(--ink);max-width:100%}
+.card{min-height:270px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 18px;background:linear-gradient(145deg,#fff,#f2f8f4);border:1px solid #dfeae2;border-radius:20px;cursor:pointer;user-select:none}
+.pill{font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:750;color:var(--green2);background:var(--mint);border-radius:99px;padding:6px 10px}
+.word{font-size:clamp(27px,7vw,40px);font-weight:750;letter-spacing:-1px;margin:22px 0 8px;overflow-wrap:anywhere}
+.answer{font-size:21px;font-weight:650;color:var(--green2);margin:10px 0 4px}
+.example{font-size:13px;color:var(--muted);margin-top:9px}
+.hint{font-size:12px;color:var(--muted);margin-top:22px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:13px 14px;font-weight:700;cursor:pointer}.btn:disabled{opacity:.4;cursor:not-allowed}.again{background:#fff0ed;color:#a84438}.known{background:var(--green);color:#fff}.secondary{background:var(--mint);color:var(--green);border:1px solid #d9e9de}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.controls .btn{flex:1}
+h2{font-size:17px;margin:0 0 12px}.category-list{display:grid;gap:9px}.cat{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.wordlist{display:grid;gap:7px}.worditem{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.worditem:last-child{border:0}
+.small{font-size:12px;color:var(--muted)}.hide{display:none!important}.footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media(min-width:620px){header{padding-top:28px}.card{min-height:320px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><div class="brand">🌿 Bahasa Builder</div><div class="tag">YOUR INDONESIAN VOCABULARY TRAINER</div></div><div style="font-size:25px">🇮🇩</div></div>
+ <h1>Selamat datang!</h1><p>A little Bahasa every day adds up.</p>
+ <div class="stats">
+  <div class="stat"><strong id="learned">0</strong><span>Known words</span></div>
+  <div class="stat"><strong id="due">20</strong><span>Today's new</span></div>
+  <div class="stat"><strong id="streak">0</strong><span>Day streak</span></div>
+ </div>
+</div></header>
+<main class="wrap">
+ <nav class="tabs">
+  <button class="tab active" data-tab="study">Study</button><button class="tab" data-tab="categories">Categories</button><button class="tab" data-tab="progress">Progress</button>
+ </nav>
+ <section id="study">
+  <div class="panel">
+   <div class="row"><div><strong>Today's learning</strong><div class="muted"><span id="doneToday">0</span> of 20 new words completed</div></div><strong id="percent">0%</strong></div>
+   <div class="progress"><i id="dailyBar"></i></div>
+  </div>
+  <div class="row" style="margin:0 2px 10px"><div><strong id="modeTitle">New vocabulary</strong><div class="muted" id="cardCount">50 cards in your deck</div></div>
+   <select id="direction"><option value="id-en">Indonesian → English</option><option value="en-id">English → Indonesian</option></select>
+  </div>
+  <div class="card" id="flashcard" role="button" tabindex="0" aria-label="Tap to reveal answer">
+   <span class="pill" id="category">Everyday conversation</span>
+   <div class="word" id="front">Apa kabar?</div>
+   <div class="answer hide" id="back">How are you?</div>
+   <div class="example hide" id="example"></div>
+   <div class="hint" id="hint">Tap card to reveal answer</div>
+  </div>
+  <div class="actions"><button class="btn again" id="again">↻ Needs practice</button><button class="btn known" id="know">✓ I know it</button></div>
+  <div class="controls"><button class="btn secondary" id="review">Review needs-practice</button><button class="btn secondary" id="shuffle">Shuffle cards</button></div>
+  <p class="muted" style="text-align:center;margin-top:12px">Your progress is saved on this device automatically.</p>
+ </section>
+ <section id="categories" class="hide">
+  <div class="panel"><h2>Vocabulary categories</h2><div class="category-list" id="categoryList"></div></div>
+  <div class="panel"><h2>All vocabulary</h2><div class="wordlist" id="wordList"></div></div>
+ </section>
+ <section id="progress" class="hide">
+  <div class="panel"><h2>Your learning progress</h2><div class="stats" style="margin-top:8px">
+   <div class="stat" style="background:var(--mint);color:var(--green)"><strong id="pKnown">0</strong><span style="color:var(--muted)">Known</span></div>
+   <div class="stat" style="background:#fff0ed;color:#8e3932"><strong id="pAgain">0</strong><span style="color:var(--muted)">Practise</span></div>
+   <div class="stat" style="background:#f0f3f1;color:var(--ink)"><strong id="pTotal">50</strong><span style="color:var(--muted)">Total</span></div>
+  </div><div class="progress"><i id="overallBar"></i></div><p class="muted">A card becomes known when you mark “I know it”. Revisit missed cards regularly.</p></div>
+  <div class="panel"><h2>Daily target</h2><div class="row"><span>New words per day</span><select id="target"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></div></div>
+  <div class="panel"><h2>Backup your vocabulary</h2><p class="muted">Export your progress to keep a backup or move it to another device.</p><div class="controls"><button class="btn secondary" id="export">Export backup</button><label class="btn secondary" style="text-align:center;cursor:pointer">Import backup<input type="file" id="import" accept="application/json" hidden></label></div><button class="btn secondary" id="reset" style="margin-top:10px;width:100%">Reset learning progress</button></div>
+ </section>
+ <div class="footer">Bahasa Builder · Version 1.0 · Made for daily practice</div>
+</main>
+<script>
+const CARDS = [{"id": 1, "front": "Apa kabar?", "back": "How are you?", "category": "Everyday conversation"}, {"id": 2, "front": "Terima kasih", "back": "Thank you", "category": "Everyday conversation"}, {"id": 3, "front": "Sama-sama", "back": "You're welcome", "category": "Everyday conversation"}, {"id": 4, "front": "Tolong", "back": "Please / Help", "category": "Everyday conversation"}, {"id": 5, "front": "Sekarang", "back": "Now", "category": "Everyday conversation"}, {"id": 6, "front": "Besok", "back": "Tomorrow", "category": "Travel and daily life"}, {"id": 7, "front": "Kemarin", "back": "Yesterday", "category": "Everyday conversation"}, {"id": 8, "front": "Di mana?", "back": "Where?", "category": "Travel and daily life"}, {"id": 9, "front": "Berapa harganya?", "back": "How much is it?", "category": "Food and restaurants"}, {"id": 10, "front": "Makanan", "back": "Food", "category": "Food and restaurants"}, {"id": 11, "front": "Minuman", "back": "Drink / Beverage", "category": "Food and restaurants"}, {"id": 12, "front": "Pesan", "back": "To order", "category": "Food and restaurants"}, {"id": 13, "front": "Teman", "back": "Friend", "category": "Relationships and socialising"}, {"id": 14, "front": "Keluarga", "back": "Family", "category": "Relationships and socialising"}, {"id": 15, "front": "Bertemu", "back": "To meet", "category": "Relationships and socialising"}, {"id": 16, "front": "Pekerjaan", "back": "Work / Job", "category": "Work and professional Bahasa"}, {"id": 17, "front": "Rapat", "back": "Meeting", "category": "Work and professional Bahasa"}, {"id": 18, "front": "Belajar", "back": "To learn / Study", "category": "Everyday conversation"}, {"id": 19, "front": "Membutuhkan", "back": "To need / Require", "category": "Work and professional Bahasa"}, {"id": 20, "front": "Membantu", "back": "To help / Assist", "category": "Everyday conversation"}, {"id": 21, "front": "Selamat pagi", "back": "Good morning", "category": "Everyday conversation"}, {"id": 22, "front": "Permisi", "back": "Excuse me (getting attention / passing)", "category": "Everyday conversation"}, {"id": 23, "front": "Maaf", "back": "Sorry / Apologies", "category": "Everyday conversation"}, {"id": 24, "front": "Jalan", "back": "Road / Street", "category": "Travel and daily life"}, {"id": 25, "front": "Belok kiri", "back": "Turn left", "category": "Travel and daily life"}, {"id": 26, "front": "Belok kanan", "back": "Turn right", "category": "Travel and daily life"}, {"id": 27, "front": "Dekat", "back": "Near / Close", "category": "Travel and daily life"}, {"id": 28, "front": "Jauh", "back": "Far", "category": "Travel and daily life"}, {"id": 29, "front": "Enak", "back": "Delicious / Tasty", "category": "Food and restaurants"}, {"id": 30, "front": "Nggak", "back": "No / Not (informal form of tidak)", "category": "Everyday conversation"}, {"id": 31, "front": "Good morning", "back": "Selamat pagi", "category": "Everyday conversation"}, {"id": 32, "front": "Udah", "back": "Already / Finished (informal sudah)", "category": "Everyday conversation"}, {"id": 33, "front": "Gimana?", "back": "How? / How is it? (informal)", "category": "Everyday conversation"}, {"id": 34, "front": "Banget", "back": "Very / Really (informal emphasis)", "category": "Everyday conversation"}, {"id": 35, "front": "Nanti", "back": "Later", "category": "Everyday conversation"}, {"id": 36, "front": "Tadi", "back": "Earlier / A little while ago", "category": "Everyday conversation"}, {"id": 37, "front": "Hati-hati", "back": "Be careful / Take care", "category": "Travel and daily life"}, {"id": 38, "front": "Sampai jumpa", "back": "See you again", "category": "Relationships and socialising"}, {"id": 39, "front": "Saya tidak mengerti", "back": "I don't understand", "category": "Everyday conversation"}, {"id": 40, "front": "Can you speak slowly?", "back": "Bisa bicara pelan-pelan?", "category": "Everyday conversation"}, {"id": 41, "front": "Kiri", "back": "Left", "category": "Travel and daily life"}, {"id": 42, "front": "Kanan", "back": "Right", "category": "Travel and daily life"}, {"id": 43, "front": "Lurus", "back": "Straight ahead", "category": "Travel and daily life"}, {"id": 44, "front": "Air putih", "back": "Plain drinking water", "category": "Food and restaurants"}, {"id": 45, "front": "Pedas", "back": "Spicy", "category": "Food and restaurants"}, {"id": 46, "front": "Tidak pedas", "back": "Not spicy", "category": "Food and restaurants"}, {"id": 47, "front": "Tagihan", "back": "Bill / Invoice", "category": "Food and restaurants"}, {"id": 48, "front": "Jadwal", "back": "Schedule / Timetable", "category": "Work and professional Bahasa"}, {"id": 49, "front": "Kantor", "back": "Office", "category": "Work and professional Bahasa"}, {"id": 50, "front": "Saya mau ini", "back": "I want this", "category": "Food and restaurants"}];
+const KEY='bahasa-builder-v1';
+const today=()=>new Date().toISOString().slice(0,10);
+let state=load();
+let queue=[], index=0, revealed=false, reviewMode=false, activeCategory='All';
+function fresh(){return {known:[],again:[],daily:{date:today(),done:[]},target:20,streak:0,lastStudy:null,history:{}}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return {...fresh(),...s,daily:s?.daily||fresh().daily}}catch{return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));renderStats()}
+function dayCheck(){if(state.daily.date!==today())state.daily={date:today(),done:[]}}
+function shuffled(a){return [...a].sort(()=>Math.random()-.5)}
+function newQueue(){dayCheck();let done=state.daily.done||[];let candidates=CARDS.filter(c=>!state.known.includes(c.id)&&!done.includes(c.id));queue=shuffled(candidates).slice(0,Math.max(0,state.target-done.length));index=0;reviewMode=false;document.getElementById('modeTitle').textContent='New vocabulary';renderCard()}
+function reviewQueue(){queue=shuffled(CARDS.filter(c=>state.again.includes(c.id)));index=0;reviewMode=true;document.getElementById('modeTitle').textContent='Needs practice';renderCard()}
+function current(){return queue[index]}
+function renderCard(){
+ const c=current();revealed=false;
+ const card=document.getElementById('flashcard'), front=document.getElementById('front'), back=document.getElementById('back');
+ if(!c){front.textContent=reviewMode?'No cards waiting for review':'Daily target complete!';back.textContent=reviewMode?'Great work.':'Selamat! Come back tomorrow for more.';back.classList.remove('hide');document.getElementById('category').textContent='Well done';document.getElementById('hint').textContent='';document.getElementById('example').classList.add('hide');document.getElementById('again').disabled=true;document.getElementById('know').disabled=true;document.getElementById('cardCount').textContent='Session complete';return}
+ document.getElementById('again').disabled=false;document.getElementById('know').disabled=false;
+ const dir=document.getElementById('direction').value;
+ front.textContent=dir==='id-en'?c.front:c.back;back.textContent=dir==='id-en'?c.back:c.front;
+ document.getElementById('category').textContent=c.category;back.classList.add('hide');document.getElementById('hint').textContent='Tap card to reveal answer';document.getElementById('example').classList.add('hide');
+ document.getElementById('cardCount').textContent=`Card ${index+1} of ${queue.length}`;
+}
+function reveal(){if(!current())return;revealed=!revealed;document.getElementById('back').classList.toggle('hide',!revealed);document.getElementById('hint').textContent=revealed?'Tap again to hide':'Tap card to reveal answer'}
+function next(){index++;renderCard()}
+function record(known){
+ const c=current();if(!c)return;
+ if(known){if(!state.known.includes(c.id))state.known.push(c.id);state.again=state.again.filter(x=>x!==c.id)}
+ else {if(!state.again.includes(c.id))state.again.push(c.id);state.known=state.known.filter(x=>x!==c.id)}
+ if(!reviewMode&&!state.daily.done.includes(c.id)){state.daily.done.push(c.id)}
+ const t=today();if(state.lastStudy!==t){if(state.lastStudy){const diff=(new Date(t)-new Date(state.lastStudy))/86400000;state.streak=diff===1?state.streak+1:1}else state.streak=1;state.lastStudy=t}
+ state.history[t]=(state.history[t]||0)+1;save();next();
+}
+function renderStats(){
+ dayCheck();const done=state.daily.done.length,target=state.target;
+ document.getElementById('learned').textContent=state.known.length;
+ document.getElementById('due').textContent=Math.max(0,target-done);
+ document.getElementById('streak').textContent=state.streak;
+ document.getElementById('doneToday').textContent=done;
+ document.getElementById('percent').textContent=Math.min(100,Math.round(done/target*100))+'%';
+ document.getElementById('dailyBar').style.width=Math.min(100,done/target*100)+'%';
+ document.getElementById('pKnown').textContent=state.known.length;document.getElementById('pAgain').textContent=state.again.length;
+ document.getElementById('pTotal').textContent=CARDS.length;document.getElementById('overallBar').style.width=(state.known.length/CARDS.length*100)+'%';
+}
+function tabs(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));['study','categories','progress'].forEach(id=>document.getElementById(id).classList.toggle('hide',id!==name))}
+function renderCategories(){
+ const cats=[...new Set(CARDS.map(c=>c.category))];document.getElementById('categoryList').innerHTML=cats.map(cat=>`<div class="cat"><span>${cat}</span><strong>${CARDS.filter(c=>c.category===cat).length}</strong></div>`).join('');
+ document.getElementById('wordList').innerHTML=CARDS.map(c=>`<div class="worditem"><div><strong>${esc(c.front)}</strong><div class="small">${esc(c.back)}</div></div><span class="small">${state.known.includes(c.id)?'✓ Known':state.again.includes(c.id)?'↻ Practise':'New'}</span></div>`).join('');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{tabs(b.dataset.tab);if(b.dataset.tab==='categories')renderCategories()}));
+document.getElementById('flashcard').addEventListener('click',reveal);document.getElementById('flashcard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal()}});
+document.getElementById('again').onclick=()=>record(false);document.getElementById('know').onclick=()=>record(true);
+document.getElementById('review').onclick=reviewQueue;document.getElementById('shuffle').onclick=()=>{queue=shuffled(queue.slice(index));index=0;renderCard()};
+document.getElementById('direction').onchange=renderCard;
+document.getElementById('target').onchange=e=>{state.target=+e.target.value;save();newQueue()};
+document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringify({state,cards:CARDS},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bahasa-builder-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('import').onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(obj.state){state={...fresh(),...obj.state};save();newQueue();alert('Backup imported.')}else alert('That file does not look like a Bahasa Builder backup.')}catch{alert('Could not read that backup file.')}};
+document.getElementById('reset').onclick=()=>{if(confirm('Reset all saved learning progress on this device?')){state=fresh();save();newQueue();}};
+renderStats();document.getElementById('target').value=state.target;newQueue();
+</script>
+<script>if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>\n</body></html>
